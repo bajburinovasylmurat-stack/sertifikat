@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUZ40 Studio — оқушыларға арналған анимация</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+@font-face{font-family:JUZ40;src:url(fonts/JUZ40UI-400.otf) format('opentype');font-weight:400;font-display:block}
+@font-face{font-family:JUZ40;src:url(fonts/JUZ40UI-500.otf) format('opentype');font-weight:500;font-display:block}
+@font-face{font-family:JUZ40;src:url(fonts/JUZ40UI-700.otf) format('opentype');font-weight:700;font-display:block}
+@font-face{font-family:JZCond;src:url(fonts/ScoreVideo.ttf) format('truetype');font-weight:200 700;font-display:block}
+@font-face{font-family:JZBody;src:url(fonts/JZText3.ttf) format('truetype');font-weight:300;font-display:block}
+@font-face{font-family:JZBody;src:url(fonts/JZText6.ttf) format('truetype');font-weight:600;font-display:block}
+@font-face{font-family:JZBody;src:url(fonts/JZText7.ttf) format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:JZNum;src:url(fonts/JZNum.ttf) format('truetype');font-weight:900;font-display:block}
+@font-face{font-family:JZBebas;src:url(fonts/ScoreBebas.otf) format('opentype');font-weight:700;font-display:block}
+:root{--bg:#0b0812;--panel:#141020;--panel2:#1c1630;--line:#2a2340;--txt:#f3effa;--mut:#9d93b5;--acc:#863E98;--acc2:#b85fd0;--ok:#3fd68b}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font:500 14px/1.4 JUZ40,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:270px 1fr 380px;grid-template-rows:60px 1fr;height:100vh}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#1a0f28,#0b0812 60%)}
+.top img{height:28px}.top b{font-size:20px;letter-spacing:.5px}.top b span{color:var(--acc2)}
+.top .sp{flex:1}.top small{color:var(--mut)}
+.rail{border-right:1px solid var(--line);overflow:auto;padding:14px}
+.scene{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:16px;padding:12px;cursor:pointer;margin-bottom:6px;transition:.15s}
+.scene:hover{background:var(--panel)}
+.scene.on{background:linear-gradient(135deg,rgba(134,62,152,.35),rgba(134,62,152,.08));border-color:rgba(184,95,208,.5)}
+.scene .ic{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--panel2);border-radius:12px;flex:none}
+.scene .tt{font-weight:700;font-size:15px}.scene .ds{color:var(--mut);font-size:12px;margin-top:2px}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;min-width:0;min-height:0;background:radial-gradient(circle at 50% 40%,#1a1230,#0b0812 70%)}
+.view{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
+#cv{height:100%;max-height:100%;max-width:100%;aspect-ratio:9/16;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06);background:#000}
+.view .drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:22px;background:rgba(134,62,152,.35);border:3px dashed #fff;border-radius:22px}
+.view.dragging .drop{display:flex}
+.bar{display:flex;align-items:center;gap:12px;width:min(640px,100%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.bar input[type=range]{flex:1;accent-color:var(--acc2)}
+.round{width:40px;height:40px;border-radius:50%;border:0;background:var(--acc);cursor:pointer;font-size:16px;display:grid;place-items:center}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--mut)}
+.time{font-variant-numeric:tabular-nums;color:var(--mut);min-width:92px;text-align:right}
+.side{border-left:1px solid var(--line);overflow:auto;padding:18px 18px 40px}
+.side h2{font-size:22px;margin-bottom:2px}.side .sub{color:var(--mut);font-size:13px;margin-bottom:16px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.sec>.h{font-size:12px;letter-spacing:1.5px;color:var(--mut);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.f{grid-column:span 6;display:flex;flex-direction:column;gap:4px}.f.half{grid-column:span 3}.f.third{grid-column:span 2}.f.two{grid-column:span 4}.f.mini{grid-column:span 2}
+.f label{font-size:12px;color:var(--mut)}
+.f input,.f select,.f textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;outline:none;width:100%}
+.f textarea{min-height:68px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--acc2)}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ph .th{width:54px;height:54px;border-radius:12px;background:var(--panel2) center/cover no-repeat;border:1px solid var(--line);flex:none;background-image:repeating-conic-gradient(#2a2340 0 25%,#1c1630 0 50%);background-size:12px 12px}
+.ph .th.has{background-size:contain}
+.ph .nm{flex:1;min-width:0}.ph .nm div{font-size:13px}.ph .nm small{color:var(--mut);font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:0;border-radius:12px;padding:9px 12px;cursor:pointer;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.btn:hover{border-color:var(--acc2)}
+.btn.big{width:100%;padding:14px;font-size:16px;font-weight:700;background:linear-gradient(135deg,#9b47b0,#6a2a7c);border:0;border-radius:14px;margin-top:4px}
+.btn.big:disabled{opacity:.6;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.prog{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:10px;display:none}.prog.on{display:block}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),#ffd34e);transition:width .2s}
+.msg{font-size:12px;color:var(--mut);margin-top:8px;min-height:16px;white-space:pre-line}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+.cols{font-size:12px;color:var(--mut);margin:6px 0 8px;line-height:1.6}.cols code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:var(--txt);font-family:inherit}
+.hidden{display:none!important}
+@media (max-width:1100px){.app{grid-template-columns:1fr;grid-template-rows:60px auto auto auto;overflow:auto;height:auto}body{overflow:auto}.rail{display:flex;overflow-x:auto;border:0}.scene{min-width:220px}.stage{height:80vh}.side{border:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><img src="wordmark.svg" alt="JUZ40" style="filter:invert(1)"><b>Studio<span>.</span></b><small>оқушыларға арналған анимация · бәрі осы компьютерде өңделеді</small><div class="sp"></div><small id="fontState"></small></div>
+  <nav class="rail" id="rail"></nav>
+  <main class="stage">
+    <div class="view" id="view"><canvas id="cv" width="540" height="960"></canvas><div class="drop">Фотоны осы жерге тастаңыз</div></div>
+    <div class="bar">
+      <button class="round" id="play" title="Ойнату / кідірту">▶</button>
+      <input type="range" id="seek" min="0" max="10" step="0.0333" value="0">
+      <span class="time" id="time">0.0 / 0.0</span>
+      <button class="ghost" id="mute" title="Дыбыс">🔊</button>
+    </div>
+  </main>
+  <aside class="side" id="side">
+    <h2 id="sTitle"></h2><div class="sub" id="sDesc"></div>
+    <div class="sec"><div class="h">Мәліметтер</div><div class="grid" id="fields"></div></div>
+    <div class="sec" id="photoSec"><div class="h">Фото</div><div id="photos"></div><div class="msg" id="phMsg"></div></div>
+    <div class="sec"><div class="h">Музыка</div>
+      <div class="grid">
+        <div class="f half"><label>Стиль</label><select id="mStyle"></select></div>
+        <div class="f half"><label>Өз музыкаң</label><button class="btn" id="mUp">🎵 Файл таңдау</button><input type="file" id="mFile" accept="audio/*" hidden></div>
+      </div><div class="msg" id="mMsg"></div>
+    </div>
+    <div class="sec"><div class="h">Жүктеп алу</div>
+      <button class="btn big" id="exp">⬇ MP4 бейне жүктеу</button>
+      <div class="row" style="margin-top:10px"><button class="btn" id="png">🖼 PNG (осы кадр)</button><button class="btn hidden" id="still"></button></div>
+      <div class="prog" id="eProg"><i></i></div><div class="msg" id="eMsg"></div>
+    </div>
+    <details class="sec" id="batchSec"><summary class="h">⚡ Топқа бірден (кестеден) ▾</summary>
+      <div class="cols" id="bCols"></div>
+      <div class="f"><textarea id="bData" rows="6" placeholder="Google Sheets-тен жолдарды көшіріп, осында қойыңыз"></textarea></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="bSample">Үлгі қою</button><button class="btn" id="bPh">📁 Фотолар (аты-жөні бойынша)</button><input type="file" id="bFiles" accept="image/*" multiple hidden></div>
+      <label class="msg" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bCut"> Фондарын автоматты түрде жою</label>
+      <div class="msg" id="bInfo"></div>
+      <button class="btn big" id="bGo">Барлығын жасау → ZIP</button>
+      <div class="prog" id="bProg"><i></i></div><div class="msg" id="bMsg"></div>
+    </details>
+  </aside>
+</div>
+<script>window.SCENES = [];</script>
+<script src="lib/mp4mux.js?v=1"></script>
+<script src="lib/core.js?v=1"></script>
+<script src="lib/music.js?v=1"></script>
+<script src="lib/media.js?v=1"></script>
+<script src="scenes/wrap.js?v=1"></script>
+<script src="scenes/card.js?v=1"></script>
+<script src="scenes/podium.js?v=1"></script>
+<script src="scenes/cert.js?v=1"></script>
+<script src="scenes/growth.js?v=1"></script>
+<script src="scenes/badge.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
