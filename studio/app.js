@@ -39,7 +39,7 @@ function select(id) {
   $('#photoSec').classList.toggle('hidden', !slots.length); const pb = $('#photos'); pb.innerHTML = '';
   slots.forEach(([k, label]) => {
     const r = document.createElement('div'); r.className = 'ph';
-    r.innerHTML = `<div class="th"></div><div class="nm"><div>${label}</div><small>жоқ — инициалдар көрсетіледі</small></div><button class="btn up">Жүктеу</button><button class="btn cut" title="Фонды жою">✂️ Фон</button><button class="btn del" title="Алып тастау">✕</button><input type="file" accept="image/*" hidden>`;
+    r.innerHTML = `<div class="th"></div><div class="nm"><div>${label}</div><small>жоқ — инициалдар көрсетіледі</small></div><button class="btn up" title="Фото жүктеу">📷</button><button class="btn cut" title="Фонды жою">✂️</button><button class="btn del" title="Алып тастау">✕</button><input type="file" accept="image/*" hidden>`;
     const fi = r.querySelector('input'); r.querySelector('.up').onclick = () => fi.click();
     fi.onchange = async () => { if (fi.files[0]) await setPhoto(k, fi.files[0]); fi.value = ''; };
     r.querySelector('.cut').onclick = () => cutSlot(k);
